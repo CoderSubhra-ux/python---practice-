@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SleepOff - Gana Sunte So Jao</title>
+<style>
+  body { font-family: sans-serif; background: #111; color: white; text-align: center; padding: 20px; }
+  h1 { color: #ffcc00; }
+  .phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .phone-btn { background: #222; color: white; border: 2px solid #444; padding: 15px 20px; border-radius: 12px; font-size: 16px; cursor: pointer; }
+  .phone-btn.active { background: #ffcc00; color: black; border-color: #ffcc00; }
+  .timer-btn { background: #333; color: white; padding: 12px 18px; border-radius: 10px; border: none; margin: 5px; font-size: 18px; }
+  #timeDisplay { font-size: 70px; margin: 20px; }
+  #startBtn { background: #ffcc00; color: black; font-size: 20px; padding: 15px 40px; border: none; border-radius: 30px; font-weight: bold; }
+  #msg { margin-top: 20px; color: #aaa; }
+  #blackScreen { display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:black; color:white; z-index: 999; padding-top: 40%; }
+</style>
+</head>
+<body>
+
+<h1>SleepOff 😴</h1>
+<p>Apna Phone Choose Karo</p>
+
+<div class="phones">
+  <button class="phone-btn" onclick="selectPhone('VIVO', this)">Vivo</button>
+  <button class="phone-btn" onclick="selectPhone('OPPO', this)">Oppo</button>
+  <button class="phone-btn" onclick="selectPhone('REALME', this)">Realme</button>
+  <button class="phone-btn" onclick="selectPhone('SAMSUNG', this)">Samsung</button>
+  <button class="phone-btn" onclick="selectPhone('REDMI', this)">Redmi</button>
+  <button class="phone-btn" onclick="selectPhone('MOTOROLA', this)">Motorola</button>
+</div>
+
+<p id="phoneMsg">Pehle phone choose karo</p>
+
+<p>Timer Choose Karo</p>
+<button class="timer-btn" onclick="setTime(5)">5 Min</button>
+<button class="timer-btn" onclick="setTime(15)">15 Min</button>
+<button class="timer-btn" onclick="setTime(30)">30 Min</button>
+<button class="timer-btn" onclick="setTime(60)">60 Min</button>
+
+<div id="timeDisplay">15:00</div>
+<button id="startBtn" onclick="startTimer()">START TIMER</button>
+
+<p id="msg"></p>
+
+<!-- Test ke liye gana -->
+<audio id="mySong" controls loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+<p style="font-size:12px; color:#777;">Upar gana play karke test karo</p>
+
+<div id="blackScreen" onclick="this.style.display='none'">
+  <h2>Timer Khatam! Phone OFF Ho Raha Hai...</h2>
+  <p>Screen pe click karke wapas aao</p>
+</div>
+
+<script>
+let selectedPhone = "";
+let selectedMin = 15;
+let timerInterval;
+
+function selectPhone(phone, btn){
+  selectedPhone = phone;
+  document.querySelectorAll('.phone-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Har phone ke liye alag message - Yahi tera main feature hai
+  let msgs = {
+    'VIVO': 'Vivo ke liye: App me Auto-start ON karna padega.',
+    'OPPO': 'Oppo ke liye: Battery Optimization OFF karna padega.',
+    'REALME': 'Realme ke liye: Battery Optimization OFF karna padega.',
+    'SAMSUNG': 'Samsung ke liye: Koi extra setting nahi chahiye, sabse easy hai.',
+    'REDMI': 'Redmi ke liye: MIUI me "No Restrictions" ON karna padega, warna timer ruk jayega.',
+    'MOTOROLA': 'Motorola ke liye: Koi extra setting nahi chahiye.'
+  };
+  document.getElementById('phoneMsg').innerText = msgs[phone];
+}
+
+function setTime(min){
+  selectedMin = min;
+  let m = min < 10 ? "0"+min : min;
+  document.getElementById('timeDisplay').innerText = m + ":00";
+}
+
+function startTimer(){
+  if(selectedPhone == ""){
+    alert("Pehle apna phone choose karo bhai!");
+    return;
+  }
+  document.getElementById('msg').innerText = selectedPhone + " ke liye " + selectedMin + " min ka timer chal raha hai...";
+  document.getElementById('mySong').play();
+
+  let totalSec = selectedMin * 60;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    totalSec--;
+    let m = Math.floor(totalSec / 60);
+    let s = totalSec % 60;
+    document.getElementById('timeDisplay').innerText = (m<10?"0"+m:m) + ":" + (s<10?"0"+s:s);
+
+    if(totalSec <= 0){
+      clearInterval(timerInterval);
+      timerKhatam();
+    }
+  }, 1000);
+}
+
+function timerKhatam(){
+  // Website me hum sirf itna kar sakte hai
+  document.getElementById('mySong').pause();
+  document.getElementById('blackScreen').style.display = 'block';
+  document.getElementById('msg').innerText = "Ho gaya! Gana band, Screen black. App me yahi pe phone OFF ho jayega.";
+
+  // App me convert hone ke baad yaha Power Off wala code chalega
+  // if(window.Android) { window.Android.powerOff(selectedPhone); }
+}
+</script>
+
+</body>
+</html>
